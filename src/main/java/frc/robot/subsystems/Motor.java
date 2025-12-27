@@ -4,16 +4,33 @@
 
 package frc.robot.subsystems;
 
+import com.ctre.phoenix6.controls.DutyCycleOut;
+import com.ctre.phoenix6.hardware.TalonFX;
+
+import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Motor extends SubsystemBase {
 
   private TalonFX m_motor;
+  private DutyCycleOut dutyCycleOut;
   /** Creates a new ExampleSubsystem. */
-  public Motor () {}
+  public Motor () {
 
- 
+  m_motor = new TalonFX(21);
+  dutyCycleOut = new DutyCycleOut(0);
+  }
+
+  public void MotorMove(double speed) {
+    m_motor.setControl(dutyCycleOut.withOutput(speed));
+  }
+
+  public void MotorStop() {
+    m_motor.setControl(dutyCycleOut.withOutput(0));
+  }
+
   /**
    * Example \command factory method.
    *
@@ -41,6 +58,14 @@ public class Motor extends SubsystemBase {
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
+    
+    SmartDashboard.putNumber(
+        "Motor speed", m_motor.getPosition().getValueAsDouble());
+  
+    SmartDashboard.putNumber(
+        "Motor Voltage", m_motor.getMotorVoltage().getValueAsDouble());
+
+    double end_time = Timer.getTimestamp();
   }
 
   @Override
@@ -48,3 +73,4 @@ public class Motor extends SubsystemBase {
     // This method will be called once per scheduler run during simulation
   }
 }
+
